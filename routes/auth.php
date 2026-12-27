@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Pterodactyl\Http\Controllers\Auth\ForgotPasswordController;
 use Pterodactyl\Http\Controllers\Auth\LoginCheckpointController;
 use Pterodactyl\Http\Controllers\Auth\LoginController;
+use Pterodactyl\Http\Controllers\Auth\RegisterController;
 use Pterodactyl\Http\Controllers\Auth\ResetPasswordController;
 
 /*
@@ -20,6 +21,7 @@ use Pterodactyl\Http\Controllers\Auth\ResetPasswordController;
 // These routes are defined so that we can continue to reference them programmatically.
 // They all route to the same controller function which passes off to React.
 Route::get('/login', [LoginController::class, 'index'])->name('auth.login');
+Route::get('/register', [RegisterController::class, 'index'])->name('auth.register');
 Route::get('/password', [LoginController::class, 'index'])->name('auth.forgot-password');
 Route::get('/password/reset/{token}', [LoginController::class, 'index'])->name('auth.reset');
 
@@ -31,6 +33,7 @@ Route::middleware(['throttle:authentication'])->group(function (): void {
     // Login endpoints.
     Route::post('/login', [LoginController::class, 'login'])->middleware('recaptcha');
     Route::post('/login/checkpoint', LoginCheckpointController::class)->name('auth.login-checkpoint');
+    Route::post('/register', [RegisterController::class, 'store'])->name('auth.register.store')->middleware('recaptcha');
 
     // Forgot password route. A post to this endpoint will trigger an
     // email to be sent containing a reset token.

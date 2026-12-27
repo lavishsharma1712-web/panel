@@ -5,6 +5,7 @@ import { useAdminVersion } from '@/api/admin/version/queries';
 import type { AdminVersion } from '@/api/admin/version/queries';
 import AdminContentBlock from '@/components/admin/AdminContentBlock';
 import OverviewVersionCard from '@/components/admin/overview/OverviewVersionCard';
+import AdminSetupChecklist from '@/components/admin/overview/AdminSetupChecklist';
 import Spinner from '@/components/elements/Spinner';
 import { httpErrorToHuman } from '@/api/http';
 import { ServerError } from '@/components/elements/ScreenBlock';
@@ -45,6 +46,7 @@ export default function OverviewContainer() {
             description='Manage your users, infrastructure, servers, and panel settings.'
         >
             <Slot name='panel.overview.before' />
+            <AdminSetupChecklist />
             {version ? (
                 <>
                     <OverviewVersionCard version={version} />

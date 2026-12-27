@@ -45,6 +45,11 @@ return [
             'delete' => 'Disabled two-factor auth',
         ],
     ],
+    'client' => [
+        'server' => [
+            'create' => 'Created the :name server',
+        ],
+    ],
     'server' => [
         'reinstall' => 'Reinstalled server',
         'console' => [

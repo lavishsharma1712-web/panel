@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useField, useForm, useStore } from '@tanstack/react-form';
 import { useLocation, useSearch } from '@tanstack/react-router';
 import { useLogin, useLoginCheckpoint } from '@/api/auth/queries';
+import { useSiteSettings } from '@/api/settings/queries';
 import { isString } from '@/lib/objects';
 import { parseRedirectSearch } from '@/router/redirect';
 import { useRouteSlotData } from '@/router/routeSlots';
@@ -20,6 +21,7 @@ function useLoginFormModel(): LoginFormModel {
     const openCheckpoint = useOpenLoginCheckpoint();
     const route = useRouteSlotData();
     const login = useLogin();
+    const { registrationEnabled = true } = useSiteSettings();
     const { Captcha, token } = useCaptcha();
     const form = useForm({
         defaultValues: { username: '', password: '' },
@@ -69,6 +71,7 @@ function useLoginFormModel(): LoginFormModel {
         canSubmit,
         submitting,
         Captcha,
+        registrationEnabled,
         forgotPassword: { to: '/auth/password' },
         route,
     };
@@ -144,6 +147,7 @@ function loginFixture(
         canSubmit: true,
         submitting: false,
         Captcha: null,
+        registrationEnabled: true,
         forgotPassword: { to: '/auth/password' },
         route,
         ...overrides,

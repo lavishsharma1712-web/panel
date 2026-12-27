@@ -14,7 +14,9 @@ export {
 
 export type CorePanelPath =
     | '/'
+    | '/servers/new'
     | '/auth/login'
+    | '/auth/register'
     | '/auth/password'
     | `/account${'' | '/api' | '/ssh' | '/activity'}`
     | `/server/$id${'' | '/files' | '/databases' | '/schedules' | '/users' | '/users/new' | '/backups' | '/network' | '/startup' | '/settings' | '/activity'}`

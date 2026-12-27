@@ -48,6 +48,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Public Registration
+    |--------------------------------------------------------------------------
+    |
+    | Public registration creates regular users only. Administrators can still
+    | create accounts from the admin area when this is disabled.
+    |
+    */
+
+    'registration' => [
+        'enabled' => (bool) env('PTERODACTYL_REGISTRATION_ENABLED', true),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Pagination
     |--------------------------------------------------------------------------
     |
@@ -106,6 +120,18 @@ return [
     */
 
     'client_features' => [
+        'servers' => [
+            // Normal users can deploy only eggs explicitly made available here.
+            // Set egg_uuid to allow one egg, or leave it empty to use egg_tag.
+            'enabled' => (bool) env('PTERODACTYL_CLIENT_SERVERS_ENABLED', true),
+            'max_per_user' => max(1, (int) env('PTERODACTYL_CLIENT_MAX_SERVERS', 1)),
+            'egg_uuid' => env('PTERODACTYL_CLIENT_EGG_UUID'),
+            'egg_tag' => env('PTERODACTYL_CLIENT_EGG_TAG', 'minecraft'),
+            'memory' => max(128, (int) env('PTERODACTYL_CLIENT_SERVER_MEMORY', 1024)),
+            'disk' => max(1024, (int) env('PTERODACTYL_CLIENT_SERVER_DISK', 2048)),
+            'cpu' => max(0, (int) env('PTERODACTYL_CLIENT_SERVER_CPU', 100)),
+        ],
+
         'databases' => [
             'enabled' => (bool) env('PTERODACTYL_CLIENT_DATABASES_ENABLED', true),
             'allow_random' => (bool) env('PTERODACTYL_CLIENT_DATABASES_ALLOW_RANDOM', true),

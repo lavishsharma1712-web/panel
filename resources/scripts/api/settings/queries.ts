@@ -18,6 +18,7 @@ const getSiteSettings = (): SiteSettings => {
 export const siteSettingsQueryOptions = () =>
     queryOptions({
         queryKey: siteSettingsQueryKey,
+        queryFn: getSiteSettings,
         initialData: getSiteSettings,
         staleTime: 'static',
     });

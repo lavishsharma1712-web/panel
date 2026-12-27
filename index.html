@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" class="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="csrf-token" content="development-preview" />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#0e4688" data-theme-token />
+        <title>Pterodactyl Panel</title>
+        <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" />
+        <link rel="stylesheet" href="/resources/scripts/assets/tailwind.css?direct" />
+        <script>
+            // Blade normally supplies this document and bootstrap data. The Vite development
+            // entry mirrors the guest/classic bootstrapping so the real React routes can render.
+            window.SiteConfiguration = {
+                name: 'Pterodactyl Panel',
+                logo: null,
+                locale: 'en',
+                userAvatarsEnabled: true,
+                registrationEnabled: true,
+                clientServersEnabled: true,
+                recaptcha: { enabled: false, siteKey: '' },
+                extensions: [],
+                theme: {
+                    id: 'classic',
+                    chain: [],
+                    settings: {},
+                    scheme: 'dark',
+                    schemes: ['dark'],
+                    safeMode: true,
+                    preview: false,
+                },
+            };
+        </script>
+    </head>
+    <body class="bg-background">
+        <div id="app"></div>
+        <script type="module" src="/resources/scripts/index.tsx"></script>
+    </body>
+</html>

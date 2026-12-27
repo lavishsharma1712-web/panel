@@ -5,6 +5,9 @@ export interface SiteSettings {
     logo: string | null;
     locale: string;
     userAvatarsEnabled: boolean;
+    /** Public registration and client deployment switches supplied by the panel. */
+    registrationEnabled?: boolean;
+    clientServersEnabled?: boolean;
     recaptcha: {
         enabled: boolean;
         siteKey: string;

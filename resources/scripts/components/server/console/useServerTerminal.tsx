@@ -5,7 +5,6 @@ import { SocketRequest } from '@/components/server/events';
 import { cn } from '@/lib/cn';
 import type { Websocket } from '@/plugins/Websocket';
 import { usePermissions } from '@/plugins/usePermissions';
-import { usePersistedState } from '@/plugins/usePersistedState';
 import { useSocketConnected, useSocketInstance } from '@/state/server';
 import type { ServerConsoleCommand, ServerTerminalModel, TerminalCanvasProps } from '@/views/server/console';
 import ConsoleScrollbar from './ConsoleScrollbar';
@@ -14,7 +13,6 @@ import { useConsoleSocketLogs } from './useConsoleSocketLogs';
 import { useTerminal } from './useTerminal';
 
 const HISTORY_LENGTH = 32;
-const noHistory: string[] = [];
 
 interface TerminalSession {
     ref: (element: HTMLDivElement | null) => void;
@@ -37,10 +35,23 @@ function createTerminalCanvas({ ref, scroll, terminal }: TerminalSession): Compo
 /** The command line: its value, the history it steps through, and sending. */
 function useConsoleCommand(serverId: string, socket: Websocket | null, connected: boolean): ServerConsoleCommand {
     const [allowed] = usePermissions(['control.console']);
-    const [stored, setHistory] = usePersistedState<string[]>(`${serverId}:command_history`, []);
+    // Commands can contain secrets, so keep history only for this mounted console session.
+    const [history, setHistory] = useState<string[]>([]);
     const [value, setValue] = useState('');
     const index = useRef(-1);
-    const history = stored ?? noHistory;
+
+    useEffect(() => {
+        // Remove entries written by older versions as well as avoiding new persistence.
+        try {
+            localStorage.removeItem(`${serverId}:command_history`);
+        } catch {
+            // Storage can be unavailable in private browsing; in-memory history still works.
+        }
+
+        setHistory([]);
+        index.current = -1;
+        setValue('');
+    }, [serverId]);
 
     return useMemo(() => {
         const step = (next: number) => {
@@ -61,7 +72,7 @@ function useConsoleCommand(serverId: string, socket: Websocket | null, connected
                     return;
                 }
 
-                setHistory((previous) => [value, ...(previous ?? [])].slice(0, HISTORY_LENGTH));
+                setHistory((previous) => [value, ...previous].slice(0, HISTORY_LENGTH));
                 index.current = -1;
                 socket?.send(SocketRequest.SEND_COMMAND, value);
                 setValue('');

@@ -62,11 +62,12 @@ function createAuthRouter(path: string) {
     });
 }
 
-async function renderAuth(path: string, recaptcha = false) {
+async function renderAuth(path: string, recaptcha = false, registrationEnabled = true) {
     queryClient.setQueryData(siteSettingsQueryKey, {
         name: 'Panel',
         locale: 'en',
         userAvatarsEnabled: false,
+        registrationEnabled,
         recaptcha: { enabled: recaptcha, siteKey: recaptcha ? 'site-key' : '' },
     });
     router = createAuthRouter(path);
@@ -127,6 +128,13 @@ describe('page.auth.login', () => {
         expect(password).toHaveAttribute('type', 'password');
         expect(password).toHaveAttribute('autocomplete', 'current-password');
         expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/auth/password');
+        expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '/auth/register');
+    });
+
+    it('hides public registration when the panel disables it', async () => {
+        await renderAuth('/auth/login', false, false);
+
+        expect(screen.queryByRole('link', { name: 'Create account' })).not.toBeInTheDocument();
     });
 
     it('hands a two-factor login to the checkpoint with its token and destination', async () => {
