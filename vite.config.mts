@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import { fileURLToPath, URL } from 'node:url';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { classicSdkImports } from './scripts/classic-sdk-imports.mjs';
 
@@ -20,6 +20,39 @@ function integrityFor(outDir: string, fileName: string) {
     const contents = readFileSync(join(outDir, fileName));
 
     return 'sha384-' + createHash('sha384').update(contents).digest('base64');
+}
+
+/**
+ * Blade serves locale JSON from Laravel. A Vite-only preview has no PHP translation loader,
+ * so answer that one development request with an empty, valid namespace instead of the SPA's
+ * HTML fallback. API requests are deliberately not mocked: they still require the real panel.
+ */
+function developmentPreview(): Plugin {
+    return {
+        name: 'pterodactyl-development-preview',
+        apply: 'serve',
+        configureServer(server) {
+            const publicLocale = fileURLToPath(new URL('./public/locales/locale.json', import.meta.url));
+
+            server.middlewares.use((request, response, next) => {
+                const pathname = (request.url ?? '').split('?', 1)[0];
+
+                if (request.method !== 'GET' || pathname !== '/locales/locale.json' || existsSync(publicLocale)) {
+                    next();
+                    return;
+                }
+
+                const query = new URLSearchParams((request.url ?? '').split('?', 2)[1] ?? '');
+                const locale = query.get('locale') ?? 'en';
+                const namespace = query.get('namespace') ?? 'translation';
+
+                response.statusCode = 200;
+                response.setHeader('Content-Type', 'application/json');
+                response.setHeader('Cache-Control', 'no-store');
+                response.end(JSON.stringify({ [locale]: { [namespace]: {} } }));
+            });
+        },
+    };
 }
 
 /** Add SRI data to Vite's native manifest without changing its shape or keys. */
@@ -67,7 +100,9 @@ function mainEntryChunks(entry: string) {
                 chunks.add(fileName);
                 chunk.imports.forEach(visit);
             };
-            const main = Object.values(bundle).find((output) => output.type === 'chunk' && output.facadeModuleId === entry);
+            const main = Object.values(bundle).find(
+                (output) => output.type === 'chunk' && output.facadeModuleId === entry
+            );
 
             chunks.clear();
             if (main) {
@@ -84,10 +119,13 @@ export default defineConfig(({ mode }) => {
     const mainChunks = mainEntryChunks(fileURLToPath(new URL('./resources/scripts/index.tsx', import.meta.url)));
 
     return {
-        base: '/assets/',
+        // Blade owns the production document and asset URLs. The development HTML entry
+        // needs Vite's normal root base so its module and stylesheet URLs resolve.
+        base: isProduction ? '/assets/' : '/',
         // Laravel already serves public/ directly; copying it into public/assets
-        // would recurse because the build output itself lives under public/.
-        publicDir: false,
+        // would recurse because the build output itself lives under public/. The
+        // development server can serve those same public assets directly.
+        publicDir: isProduction ? false : 'public',
         define: {
             // process.env.NODE_ENV is still consumed by bundled third-party libs (React et al.).
             'process.env.NODE_ENV': JSON.stringify(isProduction ? 'production' : 'development'),
@@ -102,6 +140,7 @@ export default defineConfig(({ mode }) => {
             },
         },
         plugins: [
+            developmentPreview(),
             // SWC-based React plugin (Fast Refresh + automatic JSX runtime) — replaces the
             // Babel-based @vitejs/plugin-react, removing Babel from the toolchain entirely.
             // No custom transforms are needed (twin.macro / styled-components are long gone).
@@ -165,6 +204,32 @@ export default defineConfig(({ mode }) => {
             host: true,
             port: 5173,
             strictPort: false,
+            // Arena previews are served from a per-session e2b.app hostname.
+            allowedHosts: ['.e2b.app'],
+            // Keep browser requests relative while the development server talks to Laravel.
+            // GET auth pages stay on Vite so client-side routing continues to work; their POST
+            // endpoints and all API/session endpoints are handled by the real panel.
+            proxy: {
+                '/api': {
+                    target: process.env.PANEL_DEV_BACKEND_URL ?? 'http://127.0.0.1:8000',
+                    changeOrigin: true,
+                },
+                '/sanctum': {
+                    target: process.env.PANEL_DEV_BACKEND_URL ?? 'http://127.0.0.1:8000',
+                    changeOrigin: true,
+                },
+                '/auth': {
+                    target: process.env.PANEL_DEV_BACKEND_URL ?? 'http://127.0.0.1:8000',
+                    changeOrigin: true,
+                    bypass: (request) => {
+                        const pathname = (request.url ?? '').split('?', 1)[0];
+
+                        // Auth pages remain Vite routes, except for the JSON session
+                        // bootstrap used when Blade did not render the document.
+                        return request.method === 'GET' && pathname !== '/auth/bootstrap' ? request.url : undefined;
+                    },
+                },
+            },
         },
     };
 });

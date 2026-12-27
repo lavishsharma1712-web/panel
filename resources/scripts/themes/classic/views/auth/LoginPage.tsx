@@ -19,10 +19,15 @@ export default function LoginPage({ model, className }: ViewProps<'page.auth.log
             </div>
             <Slot name='auth.login.form.after' data={model.route} />
             {Captcha && <Captcha />}
-            <div className='mt-6 text-center'>
+            <div className='mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center'>
                 <PanelLink destination={model.forgotPassword} className={authLinkClass}>
                     Forgot password?
                 </PanelLink>
+                {model.registrationEnabled !== false && (
+                    <PanelLink destination={{ to: '/auth/register' }} className={authLinkClass}>
+                        Create account
+                    </PanelLink>
+                )}
             </div>
         </AuthCard>
     );

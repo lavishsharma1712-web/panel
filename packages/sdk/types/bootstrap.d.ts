@@ -24,6 +24,12 @@ export interface ThemeBootstrap {
 export declare const getBootstrapUser: () => UserData | undefined;
 export declare const endBootstrapSession: () => void;
 export declare const hasBootstrapSession: () => boolean;
+/**
+ * Blade normally supplies `PterodactylUser` in the document. A development SPA
+ * does not, so recover the same payload from the session before the router runs.
+ * Guests and unavailable backends simply remain on the guest route.
+ */
+export declare const hydrateBootstrapSession: () => Promise<void>;
 export declare const getBootstrapSiteSettings: () => SiteSettings | undefined;
 export declare const getBootstrapExtensions: () => SiteExtensionEntry[];
 export declare const getBootstrapTheme: () => ThemeBootstrap;

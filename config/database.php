@@ -59,6 +59,7 @@ return [
                 PDO::MYSQL_ATTR_SSL_CERT => env('MYSQL_ATTR_SSL_CERT'),
                 PDO::MYSQL_ATTR_SSL_KEY => env('MYSQL_ATTR_SSL_KEY'),
                 PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => (bool) env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT', true),
+                PDO::ATTR_EMULATE_PREPARES => (bool) env('DB_EMULATE_PREPARES', false),
             ]) : [],
         ],
 
@@ -84,6 +85,7 @@ return [
                 PDO::MYSQL_ATTR_SSL_CERT => env('MYSQL_ATTR_SSL_CERT'),
                 PDO::MYSQL_ATTR_SSL_KEY => env('MYSQL_ATTR_SSL_KEY'),
                 PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => (bool) env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT', true),
+                PDO::ATTR_EMULATE_PREPARES => (bool) env('DB_EMULATE_PREPARES', false),
             ]) : [],
         ],
     ],

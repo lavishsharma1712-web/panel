@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { createAdminNodeInput, useCreateAdminNode } from '@/api/admin/nodes/queries';
 import NodeFormFields from '@/components/admin/nodes/NodeFormFields';
+import NodeSetupGuide from '@/components/admin/nodes/NodeSetupGuide';
 import { newNodeFormValues, nodeValuesFromForm } from '@/components/admin/nodes/nodeForm';
 import AdminContentBlock from '@/components/admin/AdminContentBlock';
 import ExtensionFormFields from '@/components/admin/extensions/ExtensionFormFields';
@@ -43,6 +44,7 @@ export default function CreateNodeForm() {
                 <Icon icon={ArrowLeft} className='mr-2' />
                 Back to Nodes
             </Link>
+            <NodeSetupGuide />
             <Form form={form}>
                 <div className='space-y-6'>
                     <NodeFormFields form={form} prefix='create_' requiresSslScheme={requiresSslScheme} />

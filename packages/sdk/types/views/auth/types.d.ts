@@ -12,6 +12,7 @@ interface AuthFormModel<F extends string> extends FormModel<F> {
     readonly Captcha: ComponentType | null;
 }
 export interface LoginFormModel extends AuthFormModel<'username' | 'password'> {
+    readonly registrationEnabled?: boolean;
     readonly forgotPassword: CorePanelDestination;
     /** What the `auth.login.form.after` slot receives. */
     readonly route: RouteSlotData;

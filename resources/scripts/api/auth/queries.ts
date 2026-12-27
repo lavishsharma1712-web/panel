@@ -8,7 +8,28 @@ import {
     authResetPasswordMutation,
 } from '@/api/generated/@tanstack/react-query.gen';
 import { authGetCsrfCookie } from '@/api/generated/sdk.gen';
+import http from '@/api/http';
 import { notifyHttpError } from '@/plugins/notifications';
+
+export interface RegisterInput {
+    body: {
+        email: string;
+        username: string;
+        name_first: string;
+        name_last: string;
+        password: string;
+        password_confirmation: string;
+        'g-recaptcha-response': string;
+    };
+}
+
+export interface RegisterResponse {
+    data: {
+        complete: boolean;
+        intended?: string;
+        confirmation_token?: string | null;
+    };
+}
 
 export const useLogin = () =>
     useMutation({
@@ -17,6 +38,21 @@ export const useLogin = () =>
             await authGetCsrfCookie();
         },
         onError: (error) => notifyHttpError(error, 'Unable to log in'),
+    });
+
+// This browser-session endpoint is not yet in the Scribe OpenAPI document.
+// Keep its transport here until `npm run api:refresh` can generate it.
+export const useRegister = () =>
+    useMutation({
+        onMutate: async () => {
+            await authGetCsrfCookie();
+        },
+        mutationFn: async ({ body }: RegisterInput): Promise<RegisterResponse> => {
+            const response = await http.post<RegisterResponse>('/auth/register', body);
+
+            return response.data;
+        },
+        onError: (error) => notifyHttpError(error, 'Unable to create account'),
     });
 
 export const useLoginCheckpoint = () =>

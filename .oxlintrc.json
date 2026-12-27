@@ -53,7 +53,15 @@
         // Only flags spreading ASCII strings, where code-point splitting is harmless.
         "typescript/no-misused-spread": "off",
         // Props typed with method syntax are plain functions, so every hit is a false positive.
-        "typescript/unbound-method": "off"
+        "typescript/unbound-method": "off",
+        // React Compiler's optimization diagnostics are newer than this panel's existing
+        // TanStack Table and terminal lifecycle patterns. Keep them as optimization guidance,
+        // not as correctness errors; the established React rules above remain enabled.
+        "react/incompatible-library": "off",
+        "react/refs": "off",
+        "react/set-state-in-effect": "off",
+        "react/purity": "off",
+        "react/static-components": "off"
     },
     "ignorePatterns": [
         "public/**",
@@ -287,6 +295,13 @@
                 "resources/scripts/api/server/files/queries.ts"
             ],
             "rules": {
+                "no-restricted-properties": "off"
+            }
+        },
+        {
+            "files": ["resources/scripts/api/auth/queries.ts", "resources/scripts/api/client/deployments.ts"],
+            "rules": {
+                "rules/generated-api-mutations": "off",
                 "no-restricted-properties": "off"
             }
         },

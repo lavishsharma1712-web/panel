@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useCurrentUser } from '@/api/account/queries';
+import { useSiteSettings } from '@/api/settings/queries';
 import {
     serverResourceUsageQueryOptions,
     serverResourceUsageRefetchInterval,
@@ -244,6 +245,7 @@ const countPower = (items: readonly ServerListItem[], power: ServerRunState): nu
 function useServerListModel(): ServerListModel {
     const navigate = useNavigate();
     const { query, scope, rootAdmin } = useServerListQuery();
+    const { clientServersEnabled = true } = useSiteSettings();
     const servers = query.data;
     const power = usePowerSender();
     // The same cache entries as the cards' own queries, so a card and its row never poll twice.
@@ -289,7 +291,7 @@ function useServerListModel(): ServerListModel {
                 : null,
             scope,
             canViewOthers: rootAdmin,
-            canCreateServers: rootAdmin,
+            canCreateServers: rootAdmin || clientServersEnabled,
             actions: {
                 setPage: (page: number) =>
                     void navigate({
@@ -307,7 +309,7 @@ function useServerListModel(): ServerListModel {
                     }),
             },
         };
-    }, [servers, usage, power, scope, rootAdmin, type, navigate]);
+    }, [servers, usage, power, scope, rootAdmin, clientServersEnabled, type, navigate]);
 }
 
 function useServerCardModel({ server }: { readonly server: Server }): ServerCardModel {

@@ -81,6 +81,17 @@ class LoginController extends AbstractLoginController
         return view('templates/auth.core');
     }
 
+    /**
+     * Return the same user payload as the Blade bootstrap when a document was
+     * rendered by a development server instead of Laravel.
+     */
+    public function bootstrap(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        return new JsonResponse(['data' => $user instanceof User ? $user->toVueObject() : null]);
+    }
+
     #[Endpoint('Logout', 'Destroys the current browser session and regenerates the CSRF token.')]
     #[ScribeResponse(status: 204, description: 'The browser session was destroyed.')]
     public function logout(Request $request): JsonResponse|RedirectResponse

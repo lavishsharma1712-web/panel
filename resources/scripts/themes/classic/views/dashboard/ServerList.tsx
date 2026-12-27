@@ -45,6 +45,15 @@ function ServerRow({ item, className }: { item: ServerListItem; className?: stri
     );
 }
 
+function CreateServerLink({ model }: { model: ServerListModel }) {
+    // Root administrators keep the full admin builder; other users use the public client deployment flow.
+    return model.canViewOthers ? (
+        <NewLinkButton to='/panel/servers/new'>New server</NewLinkButton>
+    ) : (
+        <NewLinkButton to='/servers/new'>New server</NewLinkButton>
+    );
+}
+
 function NoServers({ model }: { model: ServerListModel }) {
     const others = model.scope === 'others';
 
@@ -63,7 +72,7 @@ function NoServers({ model }: { model: ServerListModel }) {
             </EmptyHeader>
             {model.canCreateServers && (
                 <EmptyContent>
-                    <NewLinkButton to='/panel/servers/new'>New server</NewLinkButton>
+                    <CreateServerLink model={model} />
                 </EmptyContent>
             )}
         </Empty>
@@ -80,15 +89,18 @@ export default function ServerList({ model, className }: ViewProps<'dashboard.se
                 title='Servers'
                 className='mb-4'
                 actions={
-                    model.canViewOthers && (
-                        <Switch
-                            checked={others}
-                            onChange={() => model.actions.setScope(others ? 'mine' : 'others')}
-                            label={others ? "Showing others' servers" : 'Showing your servers'}
-                            controlPosition='end'
-                            className='gap-2'
-                        />
-                    )
+                    <div className='flex flex-wrap items-center justify-end gap-3'>
+                        {model.canViewOthers && (
+                            <Switch
+                                checked={others}
+                                onChange={() => model.actions.setScope(others ? 'mine' : 'others')}
+                                label={others ? "Showing others' servers" : 'Showing your servers'}
+                                controlPosition='end'
+                                className='gap-2'
+                            />
+                        )}
+                        {model.canCreateServers && <CreateServerLink model={model} />}
+                    </div>
                 }
             />
             <Slot name='dashboard.before' />

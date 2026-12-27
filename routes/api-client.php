@@ -14,6 +14,7 @@ use Pterodactyl\Http\Controllers\Api\Client\ExtensionProgressController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\BackupController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\CommandController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\DatabaseController;
+use Pterodactyl\Http\Controllers\Api\Client\Servers\DeploymentController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\FileController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\FileUploadController;
 use Pterodactyl\Http\Controllers\Api\Client\Servers\LogController;
@@ -45,6 +46,8 @@ use Pterodactyl\Http\Middleware\RequireTwoFactorAuthentication;
 */
 Route::get('/', [ClientController::class, 'index'])->name('api:client.index');
 Route::get('/permissions', [ClientController::class, 'permissions']);
+Route::get('/server-deployments', [DeploymentController::class, 'index'])->name('api:client.server-deployments.index');
+Route::post('/server-deployments', [DeploymentController::class, 'store'])->name('api:client.server-deployments.store');
 Route::get('/extension-progress/{extension}/{job}', [ExtensionProgressController::class, 'user'])->where('extension', '[a-z][a-z0-9-]{0,47}')->whereUuid('job')->name('api:client.extension-progress');
 
 Route::prefix('/account')->middleware(AccountSubject::class)->group(function (): void {

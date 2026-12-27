@@ -7,6 +7,7 @@ import { createExtensionTestHost, createTestServer, type ExtensionTestHost } fro
 import { registerClassicTheme } from './classic';
 import { ViewFixtureProvider, View } from './View';
 import { clearThemeLayers, registerViewLayer, type ViewProps } from './registry';
+import type { ServerListModel } from './dashboard';
 import './dashboard';
 
 const useServerResourceUsage = vi.hoisted(() => vi.fn((_uuid: string, _enabled?: boolean) => ({ data: undefined })));
@@ -98,6 +99,33 @@ it('renders the classic server list from a fixture, with a link and power state 
         'bg-destructive'
     );
     expect(screen.getByRole('switch')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'New server' })).toHaveAttribute('href', '/panel/servers/new');
+});
+
+it('uses the client deployment route for a normal user', async () => {
+    const model: ServerListModel = {
+        servers: [],
+        totals: { servers: 0, runningOnPage: 0, offlineOnPage: 0 },
+        loading: false,
+        pagination: { total: 0, count: 0, perPage: 50, currentPage: 1, totalPages: 1 },
+        scope: 'mine',
+        canViewOthers: false,
+        canCreateServers: true,
+        actions: { setPage: vi.fn(), setScope: vi.fn() },
+    };
+
+    await renderInApp(
+        <ViewFixtureProvider models={{ 'dashboard.serverList': model }}>
+            <View name='dashboard.serverList' />
+        </ViewFixtureProvider>
+    );
+
+    const links = await screen.findAllByRole('link', { name: 'New server' });
+
+    expect(links).toHaveLength(2);
+    for (const link of links) {
+        expect(link).toHaveAttribute('href', '/servers/new');
+    }
 });
 
 it('shows the empty state and the dashboard error from fixtures', async () => {

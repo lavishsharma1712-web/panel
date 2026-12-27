@@ -134,6 +134,7 @@ final readonly class CreateServer implements CreatesServers
     {
         $nodes = Node::query()
             ->viableFor($validated->integer('memory'), $validated->integer('disk'))
+            ->where('nodes.maintenance_mode', false)
             ->inLocations($deployment->getLocations())
             ->forEggTags($egg->tagSlugs())
             ->forDeployTags($deployment->getTags())

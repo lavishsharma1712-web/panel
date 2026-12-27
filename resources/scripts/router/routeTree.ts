@@ -122,6 +122,11 @@ const authChildren = [
     }),
     createRoute({
         getParentRoute: () => authRoute,
+        path: 'register',
+        component: componentRoute(() => import('@/components/auth/RegisterPage')),
+    }),
+    createRoute({
+        getParentRoute: () => authRoute,
         path: 'login/checkpoint',
         component: pageRoute('page.auth.checkpoint'),
         validateSearch: parseRedirectSearch,
@@ -178,6 +183,12 @@ const dashboardRoute = createRoute({
         });
     },
     component: pageRoute('page.dashboard'),
+});
+
+const createClientServerRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: 'servers/new',
+    component: componentRoute(() => import('@/components/client/servers/CreateServerPage')),
 });
 
 const accountRoute = createRoute({
@@ -1181,6 +1192,7 @@ export function buildRouteTree(extensions: readonly SiteExtensionEntry[] = getBo
         authRoute.addChildren(authChildren),
         authenticatedRoute.addChildren([
             dashboardRoute,
+            createClientServerRoute,
             accountRoute.addChildren(accountRouteChildren),
             serverRoute.addChildren(serverRouteChildren),
             panelRoute.addChildren(panelRouteChildren),
