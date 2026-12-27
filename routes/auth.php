@@ -25,6 +25,9 @@ Route::get('/register', [RegisterController::class, 'index'])->name('auth.regist
 Route::get('/password', [LoginController::class, 'index'])->name('auth.forgot-password');
 Route::get('/password/reset/{token}', [LoginController::class, 'index'])->name('auth.reset');
 
+// A development SPA can hydrate its session without relying on Blade's user script.
+Route::get('/bootstrap', [LoginController::class, 'bootstrap'])->withoutMiddleware('guest')->name('auth.bootstrap');
+
 // Apply a throttle to authentication action endpoints, in addition to the
 // recaptcha endpoints to slow down manual attack spammers even more. 🤷‍
 //

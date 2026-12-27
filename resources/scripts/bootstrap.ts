@@ -2,6 +2,7 @@ import type { UserData } from '@/api/account/types';
 import type { SiteSettings } from '@/api/settings/types';
 import type { DevelopmentPayload } from '@/extensions/development';
 import type { SiteExtensionEntry } from '@/extensions/registry';
+import { isObject, isString } from '@/lib/objects';
 
 export type ThemeScheme = 'dark' | 'light';
 export type ThemeSettingValue = string | number | boolean | null;
@@ -41,6 +42,37 @@ interface ExtendedWindow extends Window {
     };
 }
 
+type BootstrapUser = NonNullable<ExtendedWindow['PterodactylUser']>;
+
+const hasBootstrapIdentity = <T>(value: T): boolean =>
+    isObject(value) &&
+    'uuid' in value &&
+    isString(value.uuid) &&
+    value.uuid.length > 0 &&
+    'username' in value &&
+    isString(value.username) &&
+    'email' in value &&
+    isString(value.email);
+
+const hasBootstrapMetadata = <T>(value: T): boolean =>
+    isObject(value) &&
+    'language' in value &&
+    isString(value.language) &&
+    'created_at' in value &&
+    isString(value.created_at) &&
+    'updated_at' in value &&
+    isString(value.updated_at);
+
+const hasBootstrapFlags = <T>(value: T): boolean =>
+    isObject(value) &&
+    'root_admin' in value &&
+    (value.root_admin === true || value.root_admin === false) &&
+    'use_totp' in value &&
+    (value.use_totp === true || value.use_totp === false);
+
+const isBootstrapUser = <T>(value: T): value is T & BootstrapUser =>
+    hasBootstrapIdentity(value) && hasBootstrapMetadata(value) && hasBootstrapFlags(value);
+
 export const getBootstrapUser = (): UserData | undefined => {
     const user = (window as ExtendedWindow).PterodactylUser;
 
@@ -66,6 +98,38 @@ export const endBootstrapSession = (): void => {
 };
 
 export const hasBootstrapSession = (): boolean => !sessionEnded && !!getBootstrapUser()?.uuid;
+
+/**
+ * Blade normally supplies `PterodactylUser` in the document. A development SPA
+ * does not, so recover the same payload from the session before the router runs.
+ * Guests and unavailable backends simply remain on the guest route.
+ */
+export const hydrateBootstrapSession = async (): Promise<void> => {
+    if (getBootstrapUser()) {
+        return;
+    }
+
+    try {
+        const response = await fetch('/auth/bootstrap', {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+        });
+
+        if (!response.ok) {
+            return;
+        }
+
+        const payload: unknown = await response.json();
+        const user = isObject(payload) && 'data' in payload ? payload.data : undefined;
+
+        if (isBootstrapUser(user)) {
+            (window as ExtendedWindow).PterodactylUser = user;
+        }
+    } catch {
+        // The regular guest route can still render when this optional request fails.
+    }
+};
 
 export const getBootstrapSiteSettings = (): SiteSettings | undefined => (window as ExtendedWindow).SiteConfiguration;
 

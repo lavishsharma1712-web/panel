@@ -221,7 +221,13 @@ export default defineConfig(({ mode }) => {
                 '/auth': {
                     target: process.env.PANEL_DEV_BACKEND_URL ?? 'http://127.0.0.1:8000',
                     changeOrigin: true,
-                    bypass: (request) => (request.method === 'GET' ? request.url : undefined),
+                    bypass: (request) => {
+                        const pathname = (request.url ?? '').split('?', 1)[0];
+
+                        // Auth pages remain Vite routes, except for the JSON session
+                        // bootstrap used when Blade did not render the document.
+                        return request.method === 'GET' && pathname !== '/auth/bootstrap' ? request.url : undefined;
+                    },
                 },
             },
         },

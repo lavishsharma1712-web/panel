@@ -23,6 +23,20 @@ test('auth pages render the react shell', function () {
         $this->get($uri)->assertOk()->assertViewIs('templates.auth.core');
     }
 });
+test('bootstrap returns null for a guest', function () {
+    $this->getJson('/auth/bootstrap')->assertOk()->assertJsonPath('data', null);
+});
+
+test('bootstrap returns the authenticated user for a development SPA', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->getJson('/auth/bootstrap')
+        ->assertOk()
+        ->assertJsonPath('data.uuid', $user->uuid)
+        ->assertJsonPath('data.username', $user->username)
+        ->assertJsonPath('data.root_admin', $user->root_admin);
+});
+
 test('user can log in with username', function () {
     $user = User::factory()->create();
     $this->postJson(route('auth.login'), ['user' => $user->username, 'password' => 'password'])->assertOk()->assertJsonPath('data.complete', true)->assertJsonPath('data.intended', '/')->assertJsonPath('data.user.uuid', $user->uuid);
